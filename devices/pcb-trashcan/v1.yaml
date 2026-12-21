@@ -294,7 +294,9 @@ script:
           - globals.set:
               id: trashcan_out
               value: 'true'
-          - logger.log: "Door opened (debounced) and trashcan inside -> get it out!"
+          - logger.log:
+              format: "Door opened (debounced) and trashcan inside -> get it out!"
+              level: INFO
           - homeassistant.service:
               service: logbook.log
               data:
@@ -444,7 +446,9 @@ sensor:
         - globals.set:
             id: trashcan_out
             value: 'false'
-        - logger.log: "Helping to close (speed)"
+        - logger.log:
+            format: "Helping to close (speed)"
+            level: INFO
         - homeassistant.service:
             service: logbook.log
             data:
@@ -571,7 +575,7 @@ interval:
             } else if (!calibrating && to_go <= ((dir > 0) ? ${trashcan_end_margin_out_mm} : ${trashcan_end_margin_in_mm})) {
               // Reached the cut point (lidar-based, robust to belt slip): stop and
               // cut the current; the bucket coasts the last few cm on its own.
-              ESP_LOGD("trashcan", "lidar end reached d=%.0f dir=%d -> cut current", dist, dir);
+              ESP_LOGI("trashcan", "lidar end reached d=%.0f dir=%d -> cut current", dist, dir);
               id(my_stepper)->set_enabled(false);
               id(settle_dist) = dist;
               id(blocked) = false;
@@ -600,7 +604,9 @@ interval:
           condition:
             lambda: 'return id(blocked);'
           then:
-          - logger.log: "Nothing moving -> stop"
+          - logger.log:
+              format: "Nothing moving -> stop"
+              level: INFO
           - stepper.set_target:
               id: my_stepper
               target: !lambda 'return id(my_stepper)->current_position;'
@@ -616,7 +622,9 @@ interval:
                   value: !lambda |-
                     float r = id(trashcan_lidar).get_raw_state();
                     return isnan(r) ? (float) id(dist_out) : r * 1000.0f;  // keep the old value on an invalid frame
-              - logger.log: "CAL: recorded dist_out"
+              - logger.log:
+                  format: "CAL: recorded dist_out"
+                  level: INFO
               - globals.set:
                   id: calib_phase
                   value: '3'
@@ -633,7 +641,9 @@ interval:
                   value: !lambda |-
                     float r = id(trashcan_lidar).get_raw_state();
                     return isnan(r) ? (float) id(dist_in) : r * 1000.0f;  // keep the old value on an invalid frame
-              - logger.log: "CAL: recorded dist_in"
+              - logger.log:
+                  format: "CAL: recorded dist_in"
+                  level: INFO
               - stepper.set_speed:
                   id: my_stepper
                   speed: ${stepper_max_speed}

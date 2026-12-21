@@ -30,8 +30,12 @@ substitutions:
   # The TRASHCAN lidar drives the end-of-travel stop, so it must be FAST: a long
   # integration time adds lag, and the bucket moves between measurements (=> the
   # motor is cut too late). Short mode tolerates a short budget.
-  vl53_tc_timing_budget: "50ms"
-  vl53_tc_update_interval: 30ms
+  # The bucket lidar derives the SPEED, so it samples as fast as the sensor
+  # allows: short mode supports a 20ms budget (~40Hz with the 25ms poll above
+  # the budget). The old pololu ranged continuously at 60ms; single-shot pays
+  # the budget per reading, so the budget IS the knob for the rate.
+  vl53_tc_timing_budget: "20ms"
+  vl53_tc_update_interval: 25ms
 
 esp32:
   variant: esp32

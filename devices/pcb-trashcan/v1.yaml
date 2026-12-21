@@ -1,12 +1,16 @@
 
 substitutions:
-  stepper_max_speed: "1000" # In steps/s (200 steps: 1 rotation. 40 steps ca 1 cm)
-  stepper_out_acceleration: "300" # In steps/s^2 - out
+  # MOVE SPEED (2026-12-21): the ~398 mm travel runs a triangular profile
+  # (accelerate then decelerate - it never reaches max_speed within the travel),
+  # so acceleration/deceleration - not max_speed - set the speed. Raised for a
+  # faster cycle; revert towards 300/400 if the belt slips or a stop grinds.
+  stepper_max_speed: "2000" # In steps/s (200 steps: 1 rotation. 40 steps ca 1 cm)
+  stepper_out_acceleration: "1500" # In steps/s^2 - out
   # Bucket position mapping from the trashcan lidar (mm): dist when fully IN/OUT.
   trashcan_dist_in: "89"
   trashcan_dist_out: "487"
-  stepper_in_acceleration: "1000" # In steps/s^2 - aggressive: bucket is already moving when we drive it in
-  stepper_stop_deceleration: "400" # finite: smooth built-in deceleration; smaller = starts earlier
+  stepper_in_acceleration: "1500" # In steps/s^2 - aggressive: bucket is already moving when we drive it in
+  stepper_stop_deceleration: "700" # finite: smooth built-in deceleration; smaller = starts earlier
   stepper_calibration_speed: "200" # slow speed used while calibrating the end positions
   move_timeout_ms: "7000" # HARD SAFETY: never drive longer than this per move
   trashcan_steps_per_mm: "5.28" # (max_step-min_step)/(dist_out-dist_in) = 2100/398
@@ -409,6 +413,12 @@ sensor:
 # source into m/s, so the min-delta substitutions keep their values. (The
 # acceleration sensor stays dropped - unused and publishing on every frame.)
 - platform: derivative
+  # INTERNAL: the speed drives the "helping to close" trigger and is shown in
+  # the device web UI, but it is NOT sent to Home Assistant - the noisy
+  # per-frame stream was flooding the recorder, and the value is only
+  # meaningful on the device itself. `web_server: include_internal: true`
+  # below keeps it visible in the device UI.
+  internal: true
   name: trashcan speed
   id: speed_trashcan
   sensor: trashcan_lidar
@@ -641,3 +651,8 @@ button:
     id: close_trashcan_button
     on_press:
       - script.execute: close_trashcan
+
+web_server:
+  # Show internal entities (the trashcan speed sensor) in the device web UI,
+  # even though they are not published to Home Assistant (no recorder flooding).
+  include_internal: true

@@ -36,6 +36,13 @@ substitutions:
 esp32:
   variant: esp32
   toolchain: esp-idf
+  framework:
+    advanced:
+      # Both acknowledged from the boot-time IRAM hints: the running bootloader
+      # already supports SRAM1 as IRAM (esp_ota_get_bootloader_description() is
+      # readable, i.e. >= IDF 5.2), and only the generic flash driver is in use.
+      flash_chip: generic
+      sram1_as_iram: true
 
 # The tmc2209 stepper, the vl53l1x lidar and the `derivative` speed sensor are
 # all official components (derivative shipped in 2026.12, upstream esphome#23349),

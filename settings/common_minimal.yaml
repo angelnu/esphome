@@ -22,8 +22,7 @@ ota:
       key: !secret api_key
 
 logger:
-  #level: VERY_VERBOSE
-  #level: INFO
+  level: INFO
 
 web_server:
   #js_url: "https://rss.angelnu.com/scrapping/esphome.js"

@@ -11,7 +11,7 @@ TBD: picture
 
 - Aisler PCB project - Not available - as it was a one time model I used wire-wrapping to build the circuit (see pictures)
 - [KiCad schematics](kicad/trashcan/trashcan.kicad_sch)
-  - ![Schematics Preview](pictures/controller_schematics_v1.png)
+  - ![Schematics Preview](pictures/trashcan.svg)
   - TBD: screenshot
 - Prototype PCB done with Wire Wrapping
   - TBD: pictures
@@ -44,7 +44,7 @@ TBD: picture
  - 6 pins connector for trashcan lidar
  - 6 pins connector for door lidar
 - Firmwares:
-  - [esphome](esphome.io)
+  - [ESPHome](https://esphome.io)
     - You need to modify/create your own esphome definition and include the yaml in this folder matching your PCB
     - [Example for v1](../../trashcan.yaml)
 

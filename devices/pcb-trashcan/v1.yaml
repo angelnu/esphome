@@ -334,7 +334,7 @@ i2c:
 - id: bus_door
   sda: GPIO21
   scl: GPIO22
-  frequency: 100kHz # was 10kHz: the slow bus locked the VL53L1X (it froze ~every 30 min)
+  frequency: 50kHz # 10kHz locked the VL53L1X; 100kHz also proved flaky (late 'Measurement timed out' hangs) - match the trashcan bus (default 50kHz)
 - id: bus_trashcan
   sda: GPIO32
   scl: GPIO33

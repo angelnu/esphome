@@ -1,16 +1,15 @@
 
 substitutions:
-  # MOVE SPEED (2026-12-21): the ~398 mm travel runs a triangular profile
-  # (accelerate then decelerate - it never reaches max_speed within the travel),
-  # so acceleration/deceleration - not max_speed - set the speed. Raised for a
-  # faster cycle; revert towards 300/400 if the belt slips or a stop grinds.
-  stepper_max_speed: "2000" # In steps/s (200 steps: 1 rotation. 40 steps ca 1 cm)
-  stepper_out_acceleration: "1500" # In steps/s^2 - out
+  # MOVE SPEED: reverted to the original gentle values - the 2026-12-21 bump
+  # (2000/1500/1500/700) was too fast. The ~398 mm travel runs a triangular
+  # profile, so acceleration/deceleration set the pace.
+  stepper_max_speed: "1000" # In steps/s (200 steps: 1 rotation. 40 steps ca 1 cm)
+  stepper_out_acceleration: "300" # In steps/s^2 - out
   # Bucket position mapping from the trashcan lidar (mm): dist when fully IN/OUT.
   trashcan_dist_in: "89"
   trashcan_dist_out: "487"
-  stepper_in_acceleration: "1500" # In steps/s^2 - aggressive: bucket is already moving when we drive it in
-  stepper_stop_deceleration: "700" # finite: smooth built-in deceleration; smaller = starts earlier
+  stepper_in_acceleration: "1000" # In steps/s^2 - aggressive: bucket is already moving when we drive it in
+  stepper_stop_deceleration: "400" # finite: smooth built-in deceleration; smaller = starts earlier
   stepper_calibration_speed: "200" # slow speed used while calibrating the end positions
   move_timeout_ms: "7000" # HARD SAFETY: never drive longer than this per move
   trashcan_steps_per_mm: "5.28" # (max_step-min_step)/(dist_out-dist_in) = 2100/398

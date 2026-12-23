@@ -203,7 +203,8 @@ standard components only (no `external_components`).
     over XSHUT; the official component recovers a hung measurement itself
     (NaN + restart at the next tick) but a wedged I2C bus stays wedged until
     reboot. Watch `door distance` going unavailable - if freezes return,
-    revisit (e.g. pin the pololu component back or add a watchdog).
+    revisit (e.g. pin the pololu component back or add a watchdog). **Re-added
+    in 2026-12 (see the next entry).**
   - **Lost: `inter_measurement`** - not configurable on the official component.
 - Dashboard image: k8s-gitops already bumped `esphome` to `2026.11.0`
   (renovate PR angelnu/k8s-gitops#6553) - the built-in components require it.
@@ -214,3 +215,27 @@ standard components only (no `external_components`).
   `stallguard`/`tcool`, both lidars reading correctly, and above all the
   "helping to close" trigger: push the bucket gently while out and watch the
   `trashcan speed` entity (~-0.2 to -0.5 m/s) drive the bucket back in.
+
+#### 2026-12 - vl53l1x freeze-recovery re-added (fork branch, pending upstream)
+
+The door lidar's freeze came back on the built-in component: it reads for a
+while, then wedges and logs `[W][vl53l1x]: Measurement timed out` forever,
+recovering only on a reboot. Root cause: the pololu -> official migration
+(2026-11) dropped the freeze watchdog - the official component only retries
+the single-shot start, which never clears a wedged sensor (or one holding
+SDA low), and it did not count a failing `start_ranging_`/read either.
+
+- **Fix**: a `vl53l1x` component that counts consecutive failed measurements
+  (start failure, ranging timeout or result-read failure) and, after
+  `max_timeouts` (YAML option, default 5), power-cycles the sensor over XSHUT
+  (`enable_pin`) and re-runs the ULD init; a `recoveries` counter is logged in
+  `dump_config`. With no `enable_pin` it falls back to a soft re-init.
+- **Source**: pulled from the fork branch
+  `angelnu/esphome-fork@vl53l1x-recovery` via `external_components`
+  (`components: [vl53l1x]` filters it - never the whole fork core, which is
+  what broke the build with the earlier `github://...@dev`). Temporary until
+  the fix is merged upstream (esphome/esphome PR pending); then drop
+  `external_components` and the pin.
+- **Verified on hardware** (2026-12-23, ESPHome 2026.12.2): forcing the wedge
+  (XSHUT low) logs `No measurement for 1 cycles - power-cycling the sensor`
+  and the sensor resumes reading in ~0.6 s, without a reboot.

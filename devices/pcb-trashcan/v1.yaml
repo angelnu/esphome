@@ -49,10 +49,18 @@ esp32:
   # Re-add `framework: advanced: {flash_chip: generic}` (harmless) once the
   # door is confirmed working again.
 
-# The tmc2209 stepper, the vl53l1x lidar and the `derivative` speed sensor are
-# all official components (derivative shipped in 2026.12, upstream esphome#23349),
-# so no external components are needed. The earlier `github://...@dev` pull broke
-# the build once dev started using codegen API newer than the installed release.
+# TEMPORARY (until the vl53l1x freeze-recovery lands upstream): pull ONLY the
+# vl53l1x component from the fork branch - it re-adds the power-cycle recovery the
+# official component lost with the pololu->official migration (esphome#23349 kept
+# `derivative`; the lidar freeze watchdog was dropped). The `components` filter is
+# essential: pulling the whole fork core is what broke the build with the earlier
+# `github://...@dev` (codegen API newer than the installed release).
+external_components:
+  - source:
+      type: git
+      url: https://github.com/angelnu/esphome-fork
+      ref: vl53l1x-recovery
+    components: [vl53l1x]
 
 uart:
   tx_pin: GPIO17
@@ -340,11 +348,14 @@ i2c:
   scl: GPIO33
 
 sensor:
-# Both lidars: the OFFICIAL vl53l1x component (ESPHome 2026.11.0). It ranges in
-# single-shot mode - one measurement and one publish per update tick - and
-# publishes NaN for frames with an invalid range status. There is no freeze
-# watchdog any more (the pololu one power-cycled a frozen sensor over XSHUT;
-# the freeze was fixed by the 100 kHz door bus clock, see the 2026-10 notes).
+# Both lidars: the OFFICIAL vl53l1x component, pulled from the fork branch above
+# until the freeze-recovery is merged upstream. It ranges in single-shot mode -
+# one measurement and one publish per update tick - and publishes NaN for frames
+# with an invalid range status. The official component dropped the pololu
+# freeze watchdog: a wedged sensor (or one holding SDA low) kept "Measurement
+# timed out" forever and only a reboot cleared it. The fork branch re-adds a
+# recovery - after `max_timeouts` consecutive failed measurements (default 5) it
+# power-cycles the sensor over XSHUT (enable_pin) and re-runs the ULD init.
 # It reports METERS: the `multiply: 1000` filter converts the published value
 # back to mm so every threshold and the persisted calibration globals keep
 # their mm values. "Frame not valid" is now `isnan(get_raw_state())`.
